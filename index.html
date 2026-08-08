@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rentora</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- PWA Manifest & iOS Meta Tags -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Rentora">
+    <link rel="apple-touch-icon" href="./Logo_Files/Logo_image.png">
+    
+    <style>
+        body { background-color: #ffffff; font-family: 'Roboto', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; overflow-x: hidden; }
+        
+        /* Smooth Page Transitions */
+        #main-content { opacity: 0; transform: translateY(15px); transition: opacity 0.4s ease-out, transform 0.4s ease-out; }
+        body.page-loaded #main-content { opacity: 1; transform: translateY(0); }
+        body.page-exit #main-content { opacity: 0; transform: translateY(-15px); }
+
+        /* Minimalist Property Cards */
+        .property-card { 
+            transition: all 0.2s ease; 
+            cursor: pointer; 
+            border: 1px solid rgba(0,0,0,0.4) !important; 
+        }
+        .property-card:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 12px 24px rgba(0,0,0,0.06) !important; 
+            border-color: rgba(0, 0, 0, 0.8) !important; 
+        }
+        .property-icon-box { 
+            width: 64px; 
+            height: 64px; 
+            border-radius: 16px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            flex-shrink: 0; 
+        }
+
+        /* Add New Property Card */
+        .add-property-card {
+            border: 2px dashed #dee2e6 !important;
+            background-color: transparent !important;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            box-shadow: none !important;
+        }
+        .add-property-card:hover {
+            border-color: #0d6efd !important;
+            background-color: rgba(13, 110, 253, 0.02) !important;
+        }
+        .add-icon-box {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            background-color: #e9ecef;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        .add-property-card:hover .add-icon-box {
+            background-color: #0d6efd;
+            color: #ffffff;
+        }
+
+        /* Material Design Loader */
+        .material-spinner {
+            animation: rotate 2s linear infinite;
+            width: 48px;
+            height: 48px;
+        }
+        .material-spinner .path {
+            stroke: #0d6efd;
+            stroke-linecap: round;
+            animation: dash 1.5s ease-in-out infinite;
+        }
+        @keyframes rotate {
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes dash {
+            0% { stroke-dasharray: 1, 150; stroke-dashoffset: 0; }
+            50% { stroke-dasharray: 90, 150; stroke-dashoffset: -35; }
+            100% { stroke-dasharray: 90, 150; stroke-dashoffset: -124; }
+        }
+
+        @media (max-width: 767.98px) {
+            .container { padding: 1.5rem 1rem !important; }
+            /* Custom scaling for mobile so the massive text doesn't overflow */
+            .display-4 { font-size: 2.5rem !important; }
+            .display-2 { font-size: 3.2rem !important; }
+        }
+
+        /* --- BRAND GRADIENT TEXT --- */
+        .text-gradient-brand {
+            background: linear-gradient(90deg, #78449c 0%, #2b91c5 50%, #5cb573 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: transparent;
+            display: inline-block;
+            opacity: 0.8;
+        }
+
+        /* --- ADD PROPERTY THEME (INDIGO ACCENT) --- */
+        .text-add-prop { color: #4f46e5 !important; }
+        .bg-add-prop-light { background-color: #eef2ff !important; border: 1px solid #e0e7ff !important; }
+        .btn-add-prop { background-color: #4f46e5; color: white; transition: all 0.2s; border: none; }
+        .btn-add-prop:hover { background-color: #4338ca; color: white; transform: translateY(-1px); box-shadow: 0 4px 6px rgba(79, 70, 229, 0.2); }
+        .border-add-prop { border: 2px solid #4f46e5 !important; }
+        .border-add-prop::placeholder { color: #adb5bd !important; font-weight: 400 !important; }
+        .focus-add-prop:focus { border-color: #4f46e5 !important; box-shadow: 0 0 0 0.25rem rgba(79, 70, 229, 0.25) !important; }
+        .btn-outline-add-prop { border: 2px dashed #4f46e5; color: #4f46e5; background: transparent; font-weight: bold; transition: all 0.2s; }
+        .btn-outline-add-prop:hover { background-color: rgba(79, 70, 229, 0.05); color: #4f46e5; }
+        /* ------------------------------------------ */
+
+        /* --- BRAND GRADIENT BUTTON --- */
+        .btn-gradient-brand {
+            background: linear-gradient(90deg, #78449c 0%, #2b91c5 50%, #5cb573 100%);
+            background-size: 200% auto;
+            color: white;
+            border: none;
+            opacity: 0.6;
+            transition: all 0.3s ease;
+        }
+        /* --- BRAND GRADIENT BUTTON --- */
+        .btn-gradient-brand:focus {
+            background: linear-gradient(90deg, #78449c 0%, #2b91c5 50%, #5cb573 100%);
+            background-size: 200% auto;
+            color: white;
+            border: none;
+            opacity: 1;
+            transition: all 0.3s ease;
+        }
+        /* --- BRAND GRADIENT BUTTON --- */
+        .btn-gradient-brand:hover {
+            background: linear-gradient(90deg, #78449c 0%, #2b91c5 50%, #5cb573 100%);
+            background-size: 200% auto;
+            color: white;
+            border: none;
+            opacity: 1;
+            transition: all 0.3s ease;
+        }
+
+        /* --- MODERN SPLASH SCREEN --- */
+        #splash-screen {
+            transition: opacity 0.6s ease-out, visibility 0.6s ease-out;
+        }
+        #splash-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        /* The "Reveal & Slow Shrink" effect */
+        .splash-logo-animated {
+            animation: shrink-logo 4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes shrink-logo {
+            /* Starts slightly large and faded out */
+            0% { opacity: 0; transform: scale(1.15) translateY(10px); }
+            /* Fades in quickly and locks into focus */
+            /* 1% { opacity: 0.5; transform: scale(1.02) translateY(0); } */
+            /* Continues to shrink incredibly slowly until the screen fades */
+            100% { opacity: 1; transform: scale(0.85) translateY(0); }
+        }
+
+        /* The "Shine" effect */
+        .splash-logo-animated::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            40%, 100% { left: 150%; }
+        }
+    </style>
+</head>
+<body>
+    <!-- ========================================== -->
+    <!-- BRANDED SPLASH SCREEN                      -->
+    <!-- ========================================== -->
+    <!-- Branded Splash Screen -->
+    <div id="splash-screen" class="position-fixed w-100 h-100 d-flex flex-column justify-content-center align-items-center" style="background-color: #ffffff; z-index: 9999; top: 0; left: 0;">
+        
+        <!-- Logo Wrapper -->
+        <div class="splash-logo-animated mb-4" style="width: 150px; height: auto; position: relative;">
+            <img src="./Logo_Files/Logo_name.png" alt="Rentora Logo" style="width: 100%; height: 100%; object-fit: contain;">
+        </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SECURE LOGIN SCREEN OVERLAY                -->
+    <!-- ========================================== -->
+    <div id="login-screen" class="position-fixed w-100 h-100 d-flex flex-column justify-content-center align-items-center d-none" style="background-color: #ffffff; z-index: 9998; top: 0; left: 0;">
+        <div class="mb-5">
+            <img src="./Logo_Files/Logo_name.png" alt="Rentora" style="height: 45px; margin-bottom: 1.5rem;">
+        </div>
+        <div class="card border rounded-4 bg-white p-4 p-md-5 mx-3" style="max-width: 420px; ">
+            <div class="text-center mb-4 mt-2">
+                <!-- <img src="./Logo_Files/Logo_name.png" alt="Rentora" style="height: 45px; margin-bottom: 1.5rem;"> -->
+                <h3 class="fw-bold text-dark mb-1">Admin Access</h3>
+                <p class="text-secondary small">Please enter your master passcode to continue.</p>
+            </div>
+
+            <form id="loginForm">
+                <div class="mb-4 border rounded-pill">
+                    <input type="password" class="form-control bg-light border-0 shadow-none py-3 px-4 rounded-pill fw-bold text-center fs-5 text-dark" id="passcode" placeholder="••••••••" required>
+                </div>
+                
+                <!-- <button type="submit" id="loginBtn" class="btn btn-primary w-100 fw-bold py-3 rounded-pill shadow-sm transition gap-2"> -->
+                    <button type="submit" id="loginBtn" class="btn btn-gradient-brand w-100 fw-bold py-3 rounded-pill fs-6 mt-2 d-flex justify-content-center align-items-center gap-2">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    Secure Login
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <div class="container-fluid p-4 p-md-5 pt-md-5" style="max-width: 1200px; margin: 0 auto; padding-top: 2.2rem !important;">
+            
+            <div class="d-flex justify-content-end mt-2 mt-md-4 mb-4 mb-md-5">
+                <div class="dropdown flex-shrink-0">
+                    <button class="btn btn-light rounded-circle border text-muted d-flex align-items-center justify-content-center p-0 shadow-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="width: 42px; height: 42px;" title="User Menu">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end border mt-2 shadow-sm rounded-3">
+                        <li>
+                            <div class="dropdown-header text-dark fw-bold px-3 py-2">Admin User</div>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item py-2 fw-medium text-dark" href="#">Profile Settings</a></li>
+                        <li><a class="dropdown-item py-2 fw-medium text-danger" href="#">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mb-5 mt-2" style="padding-bottom: 2rem;">
+                <h1 class="text-dark mb-0" style="line-height: 1.1;">
+                    <span class="display-4 fw-bold" style="letter-spacing: -1px;">Hi,</span><br>
+                    <span class="display-2 fw-bold text-gradient-brand" style="letter-spacing: -2px;">Apurv Sharma.</span>
+                </h1>
+            </div>
+
+            <div class="row g-4 mb-5" id="propertyGrid">
+                </div>
+
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL: ADD NEW PROPERTY & METERS           -->
+    <!-- ========================================== -->
+    <div class="modal fade" id="addPropertyModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header border-0 bg-add-prop-light py-3 px-4 d-flex align-items-center justify-content-between">
+                    <h5 class="modal-title fw-bold text-add-prop d-flex align-items-center gap-2 m-0">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 9L12 2l9 7"></path>
+                            <path d="M5 10v10h14V10"></path>
+                            <path d="M9 20v-6h6v6"></path>
+                        </svg>
+                        Add New Property
+                    </h5>
+                    <button type="button" class="btn-close shadow-none m-0" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4 bg-white">
+                    <form id="newPropertyForm">
+                        
+                        <!-- BLOCK 1: PROPERTY DETAILS -->
+                        <div class="mb-4 bg-white p-3 p-md-4 rounded-4" style="border: 2px solid #e0e7ff;">
+                            <h6 class="fw-bold text-dark mb-3 border-bottom pb-2 d-flex align-items-center gap-2">
+                                <span class="bg-add-prop-light text-add-prop rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 24px; height: 24px; font-size: 0.8rem;">1</span>
+                                Property Details
+                            </h6>
+                            <div class="row g-3">
+                                <div class="col-12 col-md-8">
+                                    <label class="form-label fw-semibold text-secondary ms-1 mb-1" style="font-size: 0.85rem;">Property Name *</label>
+                                    <input type="text" class="form-control bg-white border shadow-none fw-bold text-dark py-2 rounded-3 focus-add-prop" id="addPropName" placeholder="e.g. Palm Villa" required>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label fw-semibold text-secondary ms-1 mb-1" style="font-size: 0.85rem;">Total Portions *</label>
+                                    <input type="number" class="form-control bg-white border shadow-none fw-bold text-dark py-2 rounded-3 focus-add-prop" id="addPropPortions" placeholder="e.g. 10" required>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold text-secondary ms-1 mb-1" style="font-size: 0.85rem;">Address / Location *</label>
+                                    <textarea class="form-control bg-white border shadow-none py-2 rounded-3 focus-add-prop" id="addPropAddress" rows="2" placeholder="Full property address" required></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BLOCK 2: MASTER METER SETUP -->
+                        <div class="mb-4 bg-white p-3 p-md-4 rounded-4" style="border: 2px solid #e0e7ff;">
+                            <h6 class="fw-bold text-dark mb-3 border-bottom pb-2 d-flex align-items-center gap-2">
+                                <span class="bg-add-prop-light text-add-prop rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 24px; height: 24px; font-size: 0.8rem;">2</span>
+                                Master Meter Setup
+                            </h6>
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label fw-semibold text-secondary ms-1 mb-1" style="font-size: 0.85rem;">Master Meter Name *</label>
+                                    <input type="text" class="form-control bg-white border shadow-none fw-bold text-dark py-2 rounded-3 focus-add-prop" id="addPropMasterName" placeholder="e.g. Main Grid Meter" required>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label fw-semibold text-secondary ms-1 mb-1" style="font-size: 0.85rem;">Install Date *</label>
+                                    <input type="date" class="form-control bg-white border shadow-none fw-bold text-dark py-2 rounded-3 focus-add-prop" id="addPropMasterDate" required>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold text-secondary ms-1 mb-1" style="font-size: 0.85rem;">Initial Reading (kWh) & Photo *</label>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <input type="number" step="0.01" class="form-control bg-white border-add-prop shadow-none fw-bold text-dark py-2 rounded-3 focus-add-prop flex-grow-1" id="addPropMasterReading" required placeholder="Enter starting reading">
+                                        <input type="file" id="addPropMasterPhoto" class="d-none" accept="image/*,.pdf">
+                                        <label for="addPropMasterPhoto" id="addPropMasterPhotoLabel" class="btn btn-add-prop text-white rounded-circle d-flex align-items-center justify-content-center p-0 m-0 shadow-none flex-shrink-0" style="width: 42px; height: 42px; cursor: pointer; transition: all 0.2s;" title="Upload Photo Proof">
+                                            <svg id="addPropMasterPhotoIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                                        </label>
+                                    </div>
+                                    <div id="addPropMasterPhotoFileName" class="small fw-semibold text-secondary ms-1 mt-1 text-truncate d-none"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-add-prop w-100 fw-bold py-3 rounded-4 shadow-none fs-6 mt-2 d-flex justify-content-center align-items-center gap-2">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                            Create Property
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ==========================================
+        // APP CONFIGURATION
+        // ==========================================
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzIZEopf6lOgPJBHSahOqJwRCh4iOFM-A8E_Uls9BBo2vAibDUrIund3z88_PjO74q5_g/exec";
+
+        const propertyGrid = document.getElementById('propertyGrid');
+        
+        // The static HTML for the "Add New Property" card
+        const addCardHTML = `
+            <div class="col-12 col-md-6 col-lg-4" id="addPropertyCardWrapper">
+                <div class="card rounded-4 h-100 add-property-card" data-bs-toggle="modal" data-bs-target="#addPropertyModal">
+                    <div class="card-body p-4 p-md-5 d-flex flex-column align-items-center justify-content-center text-center">
+                        <div class="add-icon-box mb-3">
+                            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-1">Add Property</h5>
+                        <p class="text-muted small mb-0">Setup a new building or unit</p>
+                    </div>
+                </div>
+            </div>
+        `;
+
+
+        // document.addEventListener('DOMContentLoaded', function() {
+            
+        //     // 1. Splash Screen Timer Setup (Minimum 1.5 seconds)
+        //     const MIN_SPLASH_TIME = 1500; 
+        //     const startTime = Date.now();
+
+        //     window.hideSplashScreen = function() {
+        //         const elapsedTime = Date.now() - startTime;
+        //         const remainingTime = Math.max(0, MIN_SPLASH_TIME - elapsedTime);
+
+        //         setTimeout(() => {
+        //             const splash = document.getElementById('splash-screen');
+        //             if (splash) {
+        //                 splash.classList.add('hidden'); // Fades out the splash screen
+                        
+        //                 // Triggers the smooth fade-in of your main content
+        //                 document.body.classList.add('page-loaded'); 
+                        
+        //                 // Remove from DOM completely after fade out to save memory
+        //                 setTimeout(() => splash.remove(), 500); 
+        //             }
+        //         }, remainingTime);
+        //     };
+
+        //     // 2. Fetch properties (the hide function will be called when this finishes)
+        //     fetchProperties();
+
+        //     // ... (keep your existing form submission code here) ...       
+
+        //     // Handle the Add Property Form Submission
+        //     const addForm = document.getElementById('newPropertyForm');
+        //     addForm.addEventListener('submit', function(e) {
+        //         e.preventDefault(); 
+
+        //         const submitBtn = addForm.querySelector('button[type="submit"]');
+        //         const originalBtnText = submitBtn.innerText;
+        //         submitBtn.innerText = "Creating...";
+        //         submitBtn.disabled = true;
+
+        //         // Inside your addForm submit listener
+        //         const photoFile = document.getElementById('addPropMasterPhoto').files[0];
+
+        //         // Wait for photo conversion before sending the payload
+        //         getBase64(photoFile).then(fileData => {
+        //             const newPropData = {
+        //                 name: document.getElementById('addPropName').value.trim(),
+        //                 address: document.getElementById('addPropAddress').value.trim(),
+        //                 portions: document.getElementById('addPropPortions').value.trim(),
+        //                 masterMeterName: document.getElementById('addPropMasterName').value.trim(),
+        //                 masterMeterDate: document.getElementById('addPropMasterDate').value,
+        //                 masterMeterReading: document.getElementById('addPropMasterReading').value,
+        //                 masterMeterPhotoBase64: fileData.base64,
+        //                 masterMeterPhotoName: photoFile ? photoFile.name : null,
+        //                 masterMeterPhotoMime: fileData.mime
+        //             };
+
+        //             // Perform the fetch with action: 'addProperty'
+        //             return fetch(GAS_WEB_APP_URL, {
+        //                 method: 'POST',
+        //                 headers: { 'Accept': 'application/json', 'Content-Type': 'text/plain;charset=utf-8' },
+        //                 redirect: 'follow',
+        //                 body: JSON.stringify({ action: 'addProperty', payload: newPropData })
+        //             });
+        //         })
+        //         .then(response => response.json())
+        //         .then(res => {
+        //             if(res.status === 'success') {
+        //                 bootstrap.Modal.getInstance(document.getElementById('addPropertyModal')).hide();
+        //                 addForm.reset();
+        //                 appendPropertyCard(res.data);
+        //             } else {
+        //                 alert("Error from server: " + res.message);
+        //             }
+        //         })
+        //         .catch(err => {
+        //             console.error("Connection Error:", err);
+        //             alert("Failed to connect to the backend. Ensure your Web App URL is deployed as 'Anyone' and 'New Version'.");
+        //         })
+        //         .finally(() => {
+        //             submitBtn.innerText = originalBtnText;
+        //             submitBtn.disabled = false;
+        //         });
+        //     });
+        // });
+
+        // // ==========================================
+        // // CORE FUNCTIONS
+        // // ==========================================
+
+        // function fetchProperties() {
+        //     // Show beautiful Material loading state
+        //     propertyGrid.innerHTML = `
+        //         <div class="col-12 d-flex justify-content-center py-5 my-5">
+        //             <svg class="material-spinner" viewBox="0 0 50 50">
+        //                 <circle class="path" cx="25" cy="25" r="20" fill="none" stroke-width="5"></circle>
+        //             </svg>
+        //         </div>
+        //     `;
+            
+        //     const cacheKey = 'home_properties'; // Unique ID for this specific data
+
+        //     fetch(GAS_WEB_APP_URL, {
+        //         method: 'POST',
+        //         headers: { 'Accept': 'application/json', 'Content-Type': 'text/plain;charset=utf-8' },
+        //         redirect: 'follow', 
+        //         body: JSON.stringify({ action: 'getDashboardData' })
+        //     })
+        //     .then(response => response.json())
+        //     .then(res => {
+        //         if(res.status === 'success') {
+        //             // ONLINE SUCCESS: Save to local database, then render
+        //             cacheData(cacheKey, res.data); 
+        //             renderPropertiesUI(res.data);
+        //         } else {
+        //             showErrorState("Server Error: " + res.message);
+        //         }
+        //     })
+        //     .catch(async err => {
+        //         console.warn("Network offline, checking IndexedDB for fallback data...");
+                
+        //         // OFFLINE FALLBACK: Retrieve from local database
+        //         const offlineData = await getCachedData(cacheKey); 
+                
+        //         if (offlineData) {
+        //             renderPropertiesUI(offlineData); // Render the cached data!
+        //         } else {
+        //             // Only show the error if they are offline AND have never loaded the app before
+        //             showErrorState("You are offline and have no cached data yet.");
+        //         }
+        //     })
+        //     .finally(() => {
+        //         // Safely hide the splash screen once data is completely loaded
+        //         if (window.hideSplashScreen) window.hideSplashScreen();
+        //     });
+        // }
+
+        // ==========================================
+        // AUTHENTICATION & SESSION MANAGEMENT
+        // ==========================================
+        const SEVEN_DAYS_IN_MS = 80 * 24 * 60 * 60 * 1000;
+
+        function getValidToken() {
+            const sessionStr = localStorage.getItem('rentora_session');
+            if (!sessionStr) return null;
+            
+            const sessionData = JSON.parse(sessionStr);
+            if (Date.now() > sessionData.expiry) {
+                localStorage.removeItem('rentora_session');
+                return null;
+            }
+            return sessionData.token;
+        }
+
+        function logout() {
+            localStorage.removeItem('rentora_session');
+            window.location.reload();
+        }
+
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // 1. Splash Screen & Gatekeeper Logic
+            let splashStartTime = Date.now();
+            const MIN_SPLASH_TIME = 1500; 
+
+            window.hideSplashScreen = function() {
+                const elapsedTime = Date.now() - splashStartTime;
+                const remainingTime = Math.max(0, MIN_SPLASH_TIME - elapsedTime);
+
+                setTimeout(() => {
+                    const splash = document.getElementById('splash-screen');
+                    if (splash) {
+                        splash.classList.add('hidden'); 
+                        document.body.classList.add('page-loaded'); 
+                        // Note: We removed the line that deletes the splash screen 
+                        // from the DOM so we can reuse it later!
+                    }
+                }, remainingTime);
+            };
+
+            // NEW: Function to bring the splash screen back and restart the animation
+            window.showSplashScreen = function() {
+                const splash = document.getElementById('splash-screen');
+                if (splash) {
+                    document.body.classList.remove('page-loaded'); 
+                    splash.classList.remove('hidden'); 
+                    splashStartTime = Date.now(); // Reset the timer
+                    
+                    // Force the browser to restart the CSS shrinking animation
+                    const logo = splash.querySelector('.splash-logo-animated');
+                    if (logo) {
+                        logo.style.animation = 'none';
+                        void logo.offsetWidth; // Trigger a reflow
+                        logo.style.animation = null;
+                    }
+                }
+            };
+
+            const currentToken = getValidToken();
+
+            if (currentToken) {
+                // Auth Passed: Fetch properties quietly in the background
+                fetchProperties();
+            } else {
+                // Auth Failed: Reveal the login screen exactly when the splash screen ends
+                setTimeout(() => {
+                    document.getElementById('splash-screen').classList.add('hidden');
+                    document.getElementById('login-screen').classList.remove('d-none');
+                }, Math.max(0, MIN_SPLASH_TIME - (Date.now() - splashStartTime)));
+            }
+
+            // 2. Login Form Submission Handler
+            const loginForm = document.getElementById('loginForm');
+            if (loginForm) {
+                loginForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    const btn = document.getElementById('loginBtn');
+                    const passcode = document.getElementById('passcode').value;
+                    
+                    btn.innerText = "Verifying...";
+                    btn.disabled = true;
+
+                    fetch(GAS_WEB_APP_URL, {
+                        method: 'POST',
+                        headers: { 'Accept': 'application/json', 'Content-Type': 'text/plain;charset=utf-8' },
+                        redirect: 'follow',
+                        body: JSON.stringify({ action: 'verifyPasscode', payload: { passcode: passcode } })
+                    })
+                    .then(res => res.json())
+                    .then(res => {
+                        if (res.status === 'success') {
+                            // Save secure token and expiry to local storage
+                            const sessionData = { token: res.token, expiry: Date.now() + SEVEN_DAYS_IN_MS };
+                            localStorage.setItem('rentora_session', JSON.stringify(sessionData));
+                            
+                            // Hide login, SHOW SPLASH SCREEN AGAIN
+                            document.getElementById('login-screen').classList.add('d-none');
+                            window.showSplashScreen();
+                            
+                            // Fetch data (this will automatically call hideSplashScreen() when done)
+                            fetchProperties(); 
+                        } else {
+                            alert("Access Denied: " + res.message);
+                            document.getElementById('passcode').value = '';
+                        }
+                    })
+                    .catch(err => { alert("Connection failed."); console.error(err); })
+                    .finally(() => { btn.innerText = "Secure Login"; btn.disabled = false; });
+                });
+            }
+
+            // 3. Handle the Add Property Form Submission
+            const addForm = document.getElementById('newPropertyForm');
+            addForm.addEventListener('submit', function(e) {
+                e.preventDefault(); 
+
+                const submitBtn = addForm.querySelector('button[type="submit"]');
+                const originalBtnText = submitBtn.innerText;
+                submitBtn.innerText = "Creating...";
+                submitBtn.disabled = true;
+
+                const photoFile = document.getElementById('addPropMasterPhoto').files[0];
+
+                getBase64(photoFile).then(fileData => {
+                    const newPropData = {
+                        name: document.getElementById('addPropName').value.trim(),
+                        address: document.getElementById('addPropAddress').value.trim(),
+                        portions: document.getElementById('addPropPortions').value.trim(),
+                        masterMeterName: document.getElementById('addPropMasterName').value.trim(),
+                        masterMeterDate: document.getElementById('addPropMasterDate').value,
+                        masterMeterReading: document.getElementById('addPropMasterReading').value,
+                        masterMeterPhotoBase64: fileData.base64,
+                        masterMeterPhotoName: photoFile ? photoFile.name : null,
+                        masterMeterPhotoMime: fileData.mime
+                    };
+
+                    // --- SECURE API CALL: Token attached! ---
+                    return fetch(GAS_WEB_APP_URL, {
+                        method: 'POST',
+                        headers: { 'Accept': 'application/json', 'Content-Type': 'text/plain;charset=utf-8' },
+                        redirect: 'follow',
+                        body: JSON.stringify({ 
+                            action: 'addProperty', 
+                            token: getValidToken(), // <--- Passing the token!
+                            payload: newPropData 
+                        })
+                    });
+                })
+                .then(response => response.json())
+                .then(res => {
+                    if(res.status === 'success') {
+                        bootstrap.Modal.getInstance(document.getElementById('addPropertyModal')).hide();
+                        addForm.reset();
+                        appendPropertyCard(res.data);
+                    } else { alert("Error from server: " + res.message); }
+                })
+                .catch(err => { console.error("Connection Error:", err); })
+                .finally(() => { submitBtn.innerText = originalBtnText; submitBtn.disabled = false; });
+            });
+        });
+
+        // ==========================================
+        // CORE FUNCTIONS
+        // ==========================================
+
+        function fetchProperties() {
+            propertyGrid.innerHTML = `
+                <div class="col-12 d-flex justify-content-center py-5 my-5">
+                    <svg class="material-spinner" viewBox="0 0 50 50">
+                        <circle class="path" cx="25" cy="25" r="20" fill="none" stroke-width="5"></circle>
+                    </svg>
+                </div>
+            `;
+            
+            const cacheKey = 'home_properties'; 
+
+            // --- SECURE API CALL: Token attached! ---
+            fetch(GAS_WEB_APP_URL, {
+                method: 'POST',
+                headers: { 'Accept': 'application/json', 'Content-Type': 'text/plain;charset=utf-8' },
+                redirect: 'follow', 
+                body: JSON.stringify({ 
+                    action: 'getDashboardData',
+                    token: getValidToken() // <--- Passing the token!
+                })
+            })
+            .then(response => response.json())
+            .then(res => {
+                if(res.status === 'success') {
+                    cacheData(cacheKey, res.data); 
+                    renderPropertiesUI(res.data);
+                } else if (res.message === 'Unauthorized API Access') {
+                    logout(); // If backend rejects the token, force a logout
+                } else {
+                    showErrorState("Server Error: " + res.message);
+                }
+            })
+            .catch(async err => {
+                console.warn("Network offline, checking IndexedDB for fallback data...");
+                const offlineData = await getCachedData(cacheKey); 
+                if (offlineData) renderPropertiesUI(offlineData); 
+                else showErrorState("You are offline and have no cached data yet.");
+            })
+            .finally(() => {
+                if (window.hideSplashScreen) window.hideSplashScreen();
+            });
+        }
+        
+        function showErrorState(message) {
+            propertyGrid.innerHTML = `
+                <div class="col-12 text-center py-5">
+                    <div class="bg-danger bg-opacity-10 text-danger rounded-4 p-4 d-inline-block">
+                        <svg class="mb-2" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                        <h5 class="fw-bold mb-1">Connection Failed</h5>
+                        <p class="small mb-0 opacity-75">${message}</p>
+                    </div>
+                </div>
+            `;
+            // Still show the add button so you aren't completely blocked
+            propertyGrid.insertAdjacentHTML('beforeend', addCardHTML);
+        }
+
+        function appendPropertyCard(property, isInitialLoad = false) {
+            const colorClasses = ['primary', 'info', 'success', 'warning'];
+            const theme = colorClasses[(property.name || '').length % colorClasses.length] || 'primary';
+
+            const cardHTML = `
+                <div class="col-12 col-md-6 col-lg-4 prop-card-element">
+                    <div class="card bg-white rounded-4 h-100 property-card shadow-sm" onclick="goToProperty('${property.name}')">
+                        <div class="card-body p-4 p-md-5 d-flex flex-column">
+                            <div class="property-icon-box bg-${theme} bg-opacity-10 text-${theme} mb-4">
+                                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><path d="M9 22v-4h6v4"></path><path d="M8 6h.01"></path><path d="M16 6h.01"></path><path d="M12 6h.01"></path><path d="M12 10h.01"></path><path d="M12 14h.01"></path><path d="M16 10h.01"></path><path d="M16 14h.01"></path><path d="M8 10h.01"></path><path d="M8 14h.01"></path></svg>
+                            </div>
+                            <h4 class="fw-bold text-dark mb-1">${property.name}</h4>
+                            <p class="text-muted mb-4 text-truncate">${property.address}</p>
+                            
+                            <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center text-muted">
+                                <span class="small fw-medium">${property.portions || 0} Portions</span>
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            if (isInitialLoad) {
+                propertyGrid.insertAdjacentHTML('beforeend', cardHTML);
+            } else {
+                const addWrapper = document.getElementById('addPropertyCardWrapper');
+                if (addWrapper) {
+                    addWrapper.insertAdjacentHTML('beforebegin', cardHTML);
+                } else {
+                    propertyGrid.insertAdjacentHTML('beforeend', cardHTML);
+                }
+            }
+        }
+
+
+        async function goToProperty(propertyName) {
+            // 1. PRE-FLIGHT CHECK: If offline, verify the data exists in IndexedDB
+            if (!navigator.onLine) {
+                // Query the database using the property name as the key
+                const cachedData = await getCachedData(propertyName);
+                
+                // If no data is found, redirect straight to the offline page
+                if (!cachedData) {
+                    sessionStorage.setItem('failNav', "Property_Dashboard/Property_Dashboard.html");
+                    localStorage.setItem('activeWorkspace', propertyName);
+
+                    window.location.href = '/offline.html';
+                    return; // Stop the function here so it doesn't load the dashboard
+                }
+            }
+
+            // 2. SAVE TO MEMORY: Store the property name globally in the browser
+            localStorage.setItem('activeWorkspace', propertyName);
+
+            // 3. Smooth Exit Animation
+            document.body.classList.remove('page-loaded');
+            document.body.classList.add('page-exit');
+            
+            setTimeout(() => { 
+                window.location.href = `Property_Dashboard/Property_Dashboard.html`; 
+            }, 300);
+        }
+
+        // ==========================================
+        // DYNAMIC UI HELPERS (ADD PROPERTY)
+        // ==========================================
+        
+        // Helper: Convert File to Base64 
+        function getBase64(file) {
+            return new Promise((resolve, reject) => {
+                if (!file) { resolve({ base64: null, mime: null }); return; }
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve({ base64: reader.result, mime: file.type });
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        // Helper: Circular Upload UI Trigger
+        function setupAddPropCircularUI(inputId, labelId, fileNameId, iconId) {
+            const fileInput = document.getElementById(inputId);
+            const fileLabel = document.getElementById(labelId);
+            const fileName = document.getElementById(fileNameId);
+            const fileIcon = document.getElementById(iconId);
+
+            if (fileInput && fileLabel && fileName) {
+                fileInput.addEventListener('change', function() {
+                    if (this.files && this.files.length > 0) {
+                        fileName.textContent = this.files[0].name;
+                        fileName.className = 'small fw-bold text-success mt-1 ms-1 text-truncate d-block';
+                        fileLabel.className = 'btn bg-success text-white rounded-circle d-flex align-items-center justify-content-center p-0 m-0 shadow-none flex-shrink-0';
+                        fileIcon.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>'; 
+                    } else {
+                        fileName.textContent = '';
+                        fileName.className = 'small fw-semibold text-secondary mt-1 ms-1 text-truncate d-none';
+                        fileLabel.className = 'btn btn-add-prop text-white rounded-circle d-flex align-items-center justify-content-center p-0 m-0 shadow-none flex-shrink-0';
+                        fileIcon.innerHTML = '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle>'; 
+                    }
+                });
+            }
+        }
+
+        // Initialize Master Meter UI & Default Date
+        document.addEventListener('DOMContentLoaded', function() {
+            setupAddPropCircularUI('addPropMasterPhoto', 'addPropMasterPhotoLabel', 'addPropMasterPhotoFileName', 'addPropMasterPhotoIcon');
+            const today = new Date().toISOString().split('T')[0];
+            const masterDateInput = document.getElementById('addPropMasterDate');
+            if (masterDateInput) {
+                masterDateInput.value = today;
+            }
+        });
+
+
+        // ==========================================
+        // OFFLINE DATA MANAGER (IndexedDB)
+        // ==========================================
+        const DB_NAME = 'RentoraDB';
+        const STORE_NAME = 'offlineData';
+
+        // Opens the database connection
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, 1);
+                request.onupgradeneeded = (e) => e.target.result.createObjectStore(STORE_NAME);
+                request.onsuccess = (e) => resolve(e.target.result);
+                request.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        // Saves JSON data under a specific key
+        async function cacheData(key, data) {
+            try {
+                const db = await openDB();
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).put(data, key);
+            } catch (err) { console.warn("Could not cache data", err); }
+        }
+
+        // Retrieves JSON data using a specific key
+        async function getCachedData(key) {
+            try {
+                const db = await openDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readonly');
+                    const req = tx.objectStore(STORE_NAME).get(key);
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+            } catch (err) { return null; }
+        }
+        // Renders the UI (Used by both Online and Offline modes)
+        function renderPropertiesUI(data) {
+            propertyGrid.innerHTML = ''; 
+            const propsArray = (data && Array.isArray(data.properties)) ? data.properties : [];
+            propsArray.forEach(prop => appendPropertyCard(prop, true));
+            propertyGrid.insertAdjacentHTML('beforeend', addCardHTML);
+        }
+    </script>
+
+    <!-- ========================================== -->
+    <!-- PWA REGISTRATION & OFFLINE LOGIC           -->
+    <!-- ========================================== -->
+    
+    <!-- Sticky Offline Banner -->
+    <div id="offlineBanner" class="position-fixed w-100 text-center py-2 fw-bold shadow-sm d-none" style="top: 0; left: 0; z-index: 1060; background-color: #dc3545; color: white; transition: all 0.3s ease;">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="me-2"><line x1="1" y1="1" x2="23" y2="23"></line><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path><path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>
+        You are currently offline.
+    </div>
+
+    <script>
+        // 1. Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                // Fixed path for root-level HTML file
+                navigator.serviceWorker.register('./sw.js') 
+                    .then(reg => console.log('Rentora PWA Registered', reg.scope))
+                    .catch(err => console.warn('PWA Registration failed', err));
+            });
+        }
+
+        // 2. Offline Mode UI Handler
+        function handleNetworkChange() {
+            const banner = document.getElementById('offlineBanner');
+            const submitButtons = document.querySelectorAll('button[type="submit"]');
+
+            if (!navigator.onLine) {
+                // User is Offline
+                banner.classList.remove('d-none');
+                submitButtons.forEach(btn => {
+                    btn.setAttribute('data-original-text', btn.innerText);
+                    btn.innerText = "Offline (Cannot Save)";
+                    btn.disabled = true;
+                    btn.classList.add('opacity-50');
+                });
+            } else {
+                // User is Online
+                banner.classList.add('d-none');
+                submitButtons.forEach(btn => {
+                    if (btn.hasAttribute('data-original-text')) {
+                        btn.innerText = btn.getAttribute('data-original-text');
+                    }
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-50');
+                });
+            }
+        }
+
+        window.addEventListener('online', handleNetworkChange);
+        window.addEventListener('offline', handleNetworkChange);
+        
+        // Initial Check
+        if (!navigator.onLine) handleNetworkChange();
+    </script>
+</body>
+</html>

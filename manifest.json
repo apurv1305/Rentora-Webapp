@@ -1,0 +1,21 @@
+{
+  "name": "Rentora",
+  "short_name": "Rentora",
+  "description": "Property and Tenant Management System",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "icons": [
+    {
+      "src": "/Logo_Files/Logo_image_2.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/Logo_Files/Logo_name.png",
+      "sizes": "512x912",
+      "type": "image/png"
+    }
+  ]
+}
