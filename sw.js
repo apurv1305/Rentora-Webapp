@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rentora-shell-v8'; // Bumped to force a clean update
+const CACHE_NAME = 'rentora-shell-v9'; // Bumped to force a clean update
 
 // Make sure these paths exactly match your folder structure! (Case-sensitive)
 const STATIC_ASSETS = [
@@ -57,19 +57,27 @@ self.addEventListener('fetch', (event) => {
     // Ignore POST requests (Google Apps Script)
     if (event.request.method === 'POST') return;
 
-    // INTERCEPT 1: Page Navigations (User types URL or clicks a normal link)
+    // INTERCEPT 1: Page Navigations
     if (event.request.mode === 'navigate') {
         event.respondWith(
             fetch(event.request).catch(() => {
-                // Network failed, serve the offline page instantly
-                return caches.match('/Offline_Page.html');
+                // Network failed! First, check if the requested page is in the cache
+                return caches.match(event.request).then((cachedResponse) => {
+                    if (cachedResponse) {
+                        return cachedResponse; // Success! Serve the cached page
+                    }
+                    // If the specific page isn't cached, THEN show the offline screen
+                    return caches.match('/Offline_Page.html');
+                });
             })
         );
-        return; // Stop execution here for navigations
+        return; 
     }
 
     // INTERCEPT 2: Assets (Images, CSS, JS)
     event.respondWith(
-        fetch(event.request).catch(() => caches.match(event.request))
+        fetch(event.request).catch(() => {
+            return caches.match(event.request);
+        })
     );
 });
